@@ -19,6 +19,7 @@ const editingRoutes = require("./routes/editingRoutes");
 const aboutRoutes = require("./routes/aboutRoutes");
 const experienceRoutes = require("./routes/experienceRoutes");
 const educationRoutes = require("./routes/educationRoutes");
+const aiContextRoutes = require("./routes/aiContextRoutes");
 
 const protectAdmin = require("./middleware/authMiddleware");
 
@@ -148,6 +149,8 @@ app.use("/api/about", aboutRoutes);
 app.use("/api/experience", experienceRoutes);
 
 app.use("/api/education", educationRoutes);
+
+app.use("/api/ai", aiContextRoutes);
 
 // ========================================
 // ADMIN DASHBOARD

@@ -15,3 +15,13 @@ build/
 
 # Editor files
 .vscode/
+
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Python virtual environments
+.venv/
+venv/

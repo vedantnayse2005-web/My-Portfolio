@@ -22,6 +22,7 @@ import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Footer from "./components/Footer";
 import GitHubActivity from "./components/GitHubActivity";
+import ChatWidget from "./components/ChatWidget";
 
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
@@ -73,6 +74,7 @@ function App() {
             />
 
           </Routes>
+          <ChatWidget />
         </BrowserRouter>
       </AuthProvider>
     </ThemeProvider>

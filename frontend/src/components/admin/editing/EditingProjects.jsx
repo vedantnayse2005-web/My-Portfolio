@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API_BASE_URL from "../../../config/api";
+import { useAuth } from "../../../context/useAuth";
 import {
     editingAdminRequest,
     getVideoEmbedUrl,
@@ -32,7 +33,7 @@ const emptyForm = {
 
 function EditingProjects() {
     const navigate = useNavigate();
-    const token = sessionStorage.getItem("adminToken");
+    const { token, logout } = useAuth();
     const [projects, setProjects] = useState([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -51,13 +52,13 @@ function EditingProjects() {
                 const result = await editingAdminRequest("/projects/admin", token);
                 if (isActive) setProjects(result.data || []);
             } catch (fetchError) {
-                if (isActive && !handleEditingAdminError(fetchError, navigate)) setError(fetchError.message);
+                if (isActive && !handleEditingAdminError(fetchError, navigate, logout)) setError(fetchError.message);
             } finally {
                 if (isActive) setLoading(false);
             }
         });
         return () => { isActive = false; };
-    }, [navigate, token]);
+    }, [logout, navigate, token]);
 
     useEffect(() => () => {
         if (previewUrl.startsWith("blob:")) URL.revokeObjectURL(previewUrl);
@@ -133,7 +134,7 @@ function EditingProjects() {
             setStatus(result.warning || result.message);
             resetForm();
         } catch (saveError) {
-            if (!handleEditingAdminError(saveError, navigate)) setError(saveError.message);
+            if (!handleEditingAdminError(saveError, navigate, logout)) setError(saveError.message);
         } finally {
             setSaving(false);
         }
@@ -162,8 +163,8 @@ function EditingProjects() {
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 if (response.status === 401) {
-                    sessionStorage.removeItem("adminToken");
-                    navigate("/admin/login");
+                    logout();
+                    navigate("/admin/login", { replace: true });
                     return;
                 }
                 if (response.ok) setPreviewUrl(URL.createObjectURL(await response.blob()));
@@ -185,7 +186,7 @@ function EditingProjects() {
             setProjects((current) => current.map((item) => item._id === project._id ? result.data : item));
             setStatus(result.message);
         } catch (publishError) {
-            if (!handleEditingAdminError(publishError, navigate)) setError(publishError.message);
+            if (!handleEditingAdminError(publishError, navigate, logout)) setError(publishError.message);
         }
     };
 
@@ -200,7 +201,7 @@ function EditingProjects() {
             setStatus(result.warning || result.message);
             if (editingId === project._id) resetForm();
         } catch (deleteError) {
-            if (!handleEditingAdminError(deleteError, navigate)) setError(deleteError.message);
+            if (!handleEditingAdminError(deleteError, navigate, logout)) setError(deleteError.message);
         } finally {
             setDeletingId(null);
         }

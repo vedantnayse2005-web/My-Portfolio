@@ -20,9 +20,13 @@ export const editingAdminRequest = async (path, token, options = {}) => {
     return result;
 };
 
-export const handleEditingAdminError = (error, navigate) => {
+export const handleEditingAdminError = (error, navigate, logout) => {
     if (error.status !== 401) return false;
-    sessionStorage.removeItem("adminToken");
-    navigate("/admin/login");
+    if (typeof logout === "function") {
+        logout();
+    } else {
+        sessionStorage.removeItem("adminToken");
+    }
+    navigate("/admin/login", { replace: true });
     return true;
 };

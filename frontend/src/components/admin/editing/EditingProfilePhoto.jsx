@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API_BASE_URL from "../../../config/api";
+import { useAuth } from "../../../context/useAuth";
 import { editingAdminRequest, handleEditingAdminError } from "./editingAdminApi";
 
 const allowedTypes = new Map([
@@ -11,7 +12,7 @@ const allowedTypes = new Map([
 
 function EditingProfilePhoto() {
     const navigate = useNavigate();
-    const token = sessionStorage.getItem("adminToken");
+    const { token, logout } = useAuth();
     const [available, setAvailable] = useState(false);
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
@@ -30,13 +31,13 @@ function EditingProfilePhoto() {
                 const result = await editingAdminRequest("/profile-photo/admin", token);
                 if (isActive) setAvailable(Boolean(result.data?.exists));
             } catch (fetchError) {
-                if (isActive && !handleEditingAdminError(fetchError, navigate)) setError(fetchError.message);
+                if (isActive && !handleEditingAdminError(fetchError, navigate, logout)) setError(fetchError.message);
             } finally {
                 if (isActive) setLoading(false);
             }
         });
         return () => { isActive = false; };
-    }, [navigate, token]);
+    }, [logout, navigate, token]);
 
     useEffect(() => {
         return () => {
@@ -88,7 +89,7 @@ function EditingProfilePhoto() {
             setStatus(result.warning || result.message || "Editing profile photo uploaded successfully.");
             if (fileInputRef.current) fileInputRef.current.value = "";
         } catch (uploadError) {
-            if (!handleEditingAdminError(uploadError, navigate)) setError(uploadError.message);
+            if (!handleEditingAdminError(uploadError, navigate, logout)) setError(uploadError.message);
         } finally {
             setUploading(false);
         }
@@ -105,7 +106,7 @@ function EditingProfilePhoto() {
             setPhotoVersion(Date.now());
             setStatus(result.warning || result.message || "Editing profile photo removed successfully.");
         } catch (removeError) {
-            if (!handleEditingAdminError(removeError, navigate)) setError(removeError.message);
+            if (!handleEditingAdminError(removeError, navigate, logout)) setError(removeError.message);
         } finally {
             setRemoving(false);
         }

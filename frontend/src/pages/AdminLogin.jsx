@@ -1,11 +1,13 @@
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import API_BASE_URL from "../config/api";
+import { useAuth } from "../context/useAuth";
 import "./AdminLogin.css";
 
 function AdminLogin() {
   const navigate = useNavigate();
+  const { isAuthenticated, isCheckingAuth, login } = useAuth();
 
   const [credentials, setCredentials] = useState({
     username: "",
@@ -14,6 +16,10 @@ function AdminLogin() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  if (!isCheckingAuth && isAuthenticated) {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
 
   const handleChange = (event) => {
     setCredentials({
@@ -45,10 +51,11 @@ function AdminLogin() {
         throw new Error(result.message || "Login failed.");
       }
 
-      // Keep token for this browser session
-      sessionStorage.setItem("adminToken", result.token);
+      if (!login(result.token, result.admin || null)) {
+        throw new Error("Received an invalid authentication token.");
+      }
 
-      navigate("/admin/dashboard");
+      navigate("/admin/dashboard", { replace: true });
 
     } catch (error) {
       setError(error.message || "Unable to connect to server.");

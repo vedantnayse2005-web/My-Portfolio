@@ -5,9 +5,9 @@ const jwt = require("jsonwebtoken");
 // Admin Login
 const loginAdmin = async (req, res) => {
     try {
-        const { username, password } = req.body;
+        const { username, password } = req.body || {};
 
-        if (!username || !password) {
+        if (typeof username !== "string" || typeof password !== "string" || !username.trim() || !password) {
             return res.status(400).json({
                 success: false,
                 message: "Username and password are required."
@@ -15,7 +15,7 @@ const loginAdmin = async (req, res) => {
         }
 
         // Find admin by username
-       const admin = await Admin.findOne({ username }).select("+password");
+       const admin = await Admin.findOne({ username: username.trim() }).select("+password");
         if (!admin) {
             return res.status(401).json({
                 success: false,

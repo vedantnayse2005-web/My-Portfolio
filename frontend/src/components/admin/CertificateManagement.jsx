@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API_BASE_URL from "../../config/api";
+import { useAuth } from "../../context/useAuth";
 import "./CertificateManagement.css";
 
 const certificateCategories = ["Frontend", "Backend", "Database", "Cloud", "Other"];
@@ -16,7 +17,7 @@ const emptyCertificate = {
 
 function CertificateManagement() {
     const navigate = useNavigate();
-    const token = sessionStorage.getItem("adminToken");
+    const { token, logout } = useAuth();
     const [certificates, setCertificates] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -36,8 +37,8 @@ function CertificateManagement() {
                 const result = await response.json();
                 if (!isActive) return;
                 if (response.status === 401) {
-                    sessionStorage.removeItem("adminToken");
-                    navigate("/admin/login");
+                    logout();
+                    navigate("/admin/login", { replace: true });
                     return;
                 }
                 if (!response.ok) throw new Error(result.message || "Unable to fetch certificates.");
@@ -55,7 +56,7 @@ function CertificateManagement() {
         return () => {
             isActive = false;
         };
-    }, [navigate, token]);
+    }, [logout, navigate, token]);
 
     const resetForm = () => {
         setForm(emptyCertificate);
@@ -117,8 +118,8 @@ function CertificateManagement() {
             );
             const result = await response.json();
             if (response.status === 401) {
-                sessionStorage.removeItem("adminToken");
-                navigate("/admin/login");
+                logout();
+                navigate("/admin/login", { replace: true });
                 return;
             }
             if (!response.ok) throw new Error(result.message || "Unable to save certificate.");
@@ -164,8 +165,8 @@ function CertificateManagement() {
             });
             const result = await response.json();
             if (response.status === 401) {
-                sessionStorage.removeItem("adminToken");
-                navigate("/admin/login");
+                logout();
+                navigate("/admin/login", { replace: true });
                 return;
             }
             if (!response.ok) throw new Error(result.message || "Unable to delete certificate.");
@@ -191,8 +192,8 @@ function CertificateManagement() {
             });
             const result = await response.json();
             if (response.status === 401) {
-                sessionStorage.removeItem("adminToken");
-                navigate("/admin/login");
+                logout();
+                navigate("/admin/login", { replace: true });
                 return;
             }
             if (!response.ok) throw new Error(result.message || "Unable to change publication status.");

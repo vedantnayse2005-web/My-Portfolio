@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../../context/useAuth";
 import { editingAdminRequest, handleEditingAdminError } from "./editingAdminApi";
 
 const categories = [
@@ -16,7 +17,7 @@ const blankSkill = { name: "", category: "Video Editing", proficiencyLevel: "", 
 
 function EditingSkills() {
     const navigate = useNavigate();
-    const token = sessionStorage.getItem("adminToken");
+    const { token, logout } = useAuth();
     const [skills, setSkills] = useState([]);
     const [form, setForm] = useState(blankSkill);
     const [editingId, setEditingId] = useState(null);
@@ -32,13 +33,13 @@ function EditingSkills() {
                 const result = await editingAdminRequest("/skills/admin", token);
                 if (isActive) setSkills(result.data || []);
             } catch (fetchError) {
-                if (isActive && !handleEditingAdminError(fetchError, navigate)) setError(fetchError.message);
+                if (isActive && !handleEditingAdminError(fetchError, navigate, logout)) setError(fetchError.message);
             } finally {
                 if (isActive) setLoading(false);
             }
         });
         return () => { isActive = false; };
-    }, [navigate, token]);
+    }, [logout, navigate, token]);
 
     const change = (event) => {
         const { name, value, checked, type } = event.target;
@@ -68,7 +69,7 @@ function EditingSkills() {
             setStatus(result.message);
             reset();
         } catch (saveError) {
-            if (!handleEditingAdminError(saveError, navigate)) setError(saveError.message);
+            if (!handleEditingAdminError(saveError, navigate, logout)) setError(saveError.message);
         } finally {
             setSaving(false);
         }
@@ -97,7 +98,7 @@ function EditingSkills() {
             setStatus(result.message);
             if (editingId === skill._id) reset();
         } catch (deleteError) {
-            if (!handleEditingAdminError(deleteError, navigate)) setError(deleteError.message);
+            if (!handleEditingAdminError(deleteError, navigate, logout)) setError(deleteError.message);
         }
     };
 
@@ -110,7 +111,7 @@ function EditingSkills() {
             setSkills((current) => current.map((item) => item._id === skill._id ? result.data : item));
             setStatus(result.message);
         } catch (updateError) {
-            if (!handleEditingAdminError(updateError, navigate)) setError(updateError.message);
+            if (!handleEditingAdminError(updateError, navigate, logout)) setError(updateError.message);
         }
     };
 

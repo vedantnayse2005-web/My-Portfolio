@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API_BASE_URL from "../config/api";
+import { useAuth } from "../context/useAuth";
 import CertificateManagement from "../components/admin/CertificateManagement";
 import SkillsManagement from "../components/admin/SkillsManagement";
 import AboutManagement from "../components/admin/AboutManagement";
@@ -63,7 +64,12 @@ function AdminDashboard() {
         liveDemoLink: ""
     });
 
-    const token = sessionStorage.getItem("adminToken");
+    const { token, logout } = useAuth();
+
+    const handleUnauthorized = useCallback(() => {
+        logout();
+        navigate("/admin/login", { replace: true });
+    }, [logout, navigate]);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -99,8 +105,7 @@ function AdminDashboard() {
 
             if (!response.ok) {
                 if (response.status === 401) {
-                    sessionStorage.removeItem("adminToken");
-                    navigate("/admin/login");
+                    handleUnauthorized();
                     return;
                 }
 
@@ -114,7 +119,7 @@ function AdminDashboard() {
         } finally {
             setLoading(false);
         }
-    }, [navigate, token]);
+    }, [handleUnauthorized, token]);
 
     const fetchProjects = useCallback(async () => {
         try {
@@ -144,8 +149,7 @@ function AdminDashboard() {
 
             if (!response.ok) {
                 if (response.status === 401) {
-                    sessionStorage.removeItem("adminToken");
-                    navigate("/admin/login");
+                    handleUnauthorized();
                     return;
                 }
 
@@ -158,7 +162,7 @@ function AdminDashboard() {
         } finally {
             setResumeLoading(false);
         }
-    }, [navigate, token]);
+    }, [handleUnauthorized, token]);
 
     const fetchProfilePhotoStatus = useCallback(async () => {
         try {
@@ -211,8 +215,7 @@ function AdminDashboard() {
 
     // Logout
     const handleLogout = () => {
-        sessionStorage.removeItem("adminToken");
-        navigate("/admin/login");
+        handleUnauthorized();
     };
 
     // Delete contact message
@@ -239,6 +242,11 @@ function AdminDashboard() {
             const result = await response.json();
 
             if (!response.ok) {
+                if (response.status === 401) {
+                    handleUnauthorized();
+                    return;
+                }
+
                 throw new Error(result.message || "Delete failed.");
             }
 
@@ -274,6 +282,11 @@ function AdminDashboard() {
             const result = await response.json();
 
             if (!response.ok) {
+                if (response.status === 401) {
+                    handleUnauthorized();
+                    return;
+                }
+
                 throw new Error(result.message || "Unable to update status.");
             }
 
@@ -437,8 +450,7 @@ function AdminDashboard() {
 
             if (!response.ok) {
                 if (response.status === 401) {
-                    sessionStorage.removeItem("adminToken");
-                    navigate("/admin/login");
+                    handleUnauthorized();
                     return;
                 }
 
@@ -499,8 +511,7 @@ function AdminDashboard() {
 
             if (!response.ok) {
                 if (response.status === 401) {
-                    sessionStorage.removeItem("adminToken");
-                    navigate("/admin/login");
+                    handleUnauthorized();
                     return;
                 }
 
@@ -571,8 +582,7 @@ function AdminDashboard() {
 
             if (!response.ok) {
                 if (response.status === 401) {
-                    sessionStorage.removeItem("adminToken");
-                    navigate("/admin/login");
+                    handleUnauthorized();
                     return;
                 }
 
@@ -646,8 +656,7 @@ function AdminDashboard() {
 
             if (!response.ok) {
                 if (response.status === 401) {
-                    sessionStorage.removeItem("adminToken");
-                    navigate("/admin/login");
+                    handleUnauthorized();
                     return;
                 }
 
@@ -685,8 +694,7 @@ function AdminDashboard() {
 
             if (!response.ok) {
                 if (response.status === 401) {
-                    sessionStorage.removeItem("adminToken");
-                    navigate("/admin/login");
+                    handleUnauthorized();
                     return;
                 }
 

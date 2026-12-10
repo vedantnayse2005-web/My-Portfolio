@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API_BASE_URL from "../../config/api";
+import { useAuth } from "../../context/useAuth";
 import "./AboutManagement.css";
 
 const fields = [
@@ -49,7 +50,7 @@ const emptyAbout = Object.fromEntries(fields.map(({ name }) => [name, ""]));
 
 function AboutManagement() {
     const navigate = useNavigate();
-    const token = sessionStorage.getItem("adminToken");
+    const { token, logout } = useAuth();
     const [about, setAbout] = useState(emptyAbout);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -68,8 +69,8 @@ function AboutManagement() {
 
                 if (!isActive) return;
                 if (response.status === 401) {
-                    sessionStorage.removeItem("adminToken");
-                    navigate("/admin/login");
+                    logout();
+                    navigate("/admin/login", { replace: true });
                     return;
                 }
                 if (!response.ok) {
@@ -96,7 +97,7 @@ function AboutManagement() {
         return () => {
             isActive = false;
         };
-    }, [navigate, token]);
+    }, [logout, navigate, token]);
 
     const handleChange = (event) => {
         setAbout((current) => ({
@@ -125,8 +126,8 @@ function AboutManagement() {
             const result = await response.json();
 
             if (response.status === 401) {
-                sessionStorage.removeItem("adminToken");
-                navigate("/admin/login");
+                logout();
+                navigate("/admin/login", { replace: true });
                 return;
             }
             if (!response.ok) {

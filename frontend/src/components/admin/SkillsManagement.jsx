@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API_BASE_URL from "../../config/api";
+import { useAuth } from "../../context/useAuth";
 import SkillIcon from "../SkillIcon";
 import "./SkillsManagement.css";
 
@@ -23,7 +24,7 @@ const emptySkill = {
 
 function SkillsManagement() {
     const navigate = useNavigate();
-    const token = sessionStorage.getItem("adminToken");
+    const { token, logout } = useAuth();
     const [skills, setSkills] = useState([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -45,8 +46,8 @@ function SkillsManagement() {
                 const result = await response.json();
                 if (!isActive) return;
                 if (response.status === 401) {
-                    sessionStorage.removeItem("adminToken");
-                    navigate("/admin/login");
+                    logout();
+                    navigate("/admin/login", { replace: true });
                     return;
                 }
                 if (!response.ok) throw new Error(result.message || "Unable to fetch skills.");
@@ -64,7 +65,7 @@ function SkillsManagement() {
         return () => {
             isActive = false;
         };
-    }, [navigate, token]);
+    }, [logout, navigate, token]);
 
     const resetForm = () => {
         setEditingId(null);
@@ -97,8 +98,8 @@ function SkillsManagement() {
             );
             const result = await response.json();
             if (response.status === 401) {
-                sessionStorage.removeItem("adminToken");
-                navigate("/admin/login");
+                logout();
+                navigate("/admin/login", { replace: true });
                 return;
             }
             if (!response.ok) throw new Error(result.message || "Unable to save skill.");
@@ -143,8 +144,8 @@ function SkillsManagement() {
             });
             const result = await response.json();
             if (response.status === 401) {
-                sessionStorage.removeItem("adminToken");
-                navigate("/admin/login");
+                logout();
+                navigate("/admin/login", { replace: true });
                 return;
             }
             if (!response.ok) throw new Error(result.message || "Unable to update skill.");
@@ -166,8 +167,8 @@ function SkillsManagement() {
             });
             const result = await response.json();
             if (response.status === 401) {
-                sessionStorage.removeItem("adminToken");
-                navigate("/admin/login");
+                logout();
+                navigate("/admin/login", { replace: true });
                 return;
             }
             if (!response.ok) throw new Error(result.message || "Unable to delete skill.");

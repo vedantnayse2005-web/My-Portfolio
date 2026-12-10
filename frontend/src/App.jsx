@@ -2,11 +2,12 @@
 import {
   BrowserRouter,
   Routes,
-  Route,
-  Navigate
+  Route
 } from "react-router-dom";
 
 import { ThemeProvider } from "./context/ThemeProvider";
+import { AuthProvider } from "./context/AuthProvider";
+import ProtectedRoute from "./components/ProtectedRoute";
 import "./App.css";
 
 import About from "./pages/About";
@@ -46,34 +47,34 @@ function Home() {
 function App() {
   return (
     <ThemeProvider>
-      <BrowserRouter>
-        <Routes>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
 
-          {/* Portfolio Homepage */}
-          <Route path="/" element={<Home />} />
-          <Route path="/certificates" element={<Certificates />} />
-          <Route path="/editing" element={<EditingHome />} />
+            {/* Portfolio Homepage */}
+            <Route path="/" element={<Home />} />
+            <Route path="/certificates" element={<Certificates />} />
+            <Route path="/editing" element={<EditingHome />} />
 
-          {/* Admin Login */}
-          <Route
-            path="/admin/login"
-            element={<AdminLogin />}
-          />
+            {/* Admin Login */}
+            <Route
+              path="/admin/login"
+              element={<AdminLogin />}
+            />
 
-          {/* Protected Admin Dashboard */}
-          <Route
-            path="/admin/dashboard"
-            element={
-              sessionStorage.getItem("adminToken") ? (
-                <AdminDashboard />
-              ) : (
-                <Navigate to="/admin/login" replace />
-              )
-            }
-          />
+            {/* Protected Admin Dashboard */}
+            <Route
+              path="/admin/dashboard"
+              element={
+                <ProtectedRoute>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
 
-        </Routes>
-      </BrowserRouter>
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
     </ThemeProvider>
   );
 }

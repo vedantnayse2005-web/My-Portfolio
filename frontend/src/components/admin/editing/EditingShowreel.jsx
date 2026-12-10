@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../../context/useAuth";
 import {
     editingAdminRequest,
     getVideoEmbedUrl,
@@ -13,7 +14,7 @@ const initialForm = { title: "", description: "", videoUrl: "", enabled: false }
 
 function EditingShowreel() {
     const navigate = useNavigate();
-    const token = sessionStorage.getItem("adminToken");
+    const { token, logout } = useAuth();
     const [form, setForm] = useState(initialForm);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -36,13 +37,13 @@ function EditingShowreel() {
                     });
                 }
             } catch (fetchError) {
-                if (isActive && !handleEditingAdminError(fetchError, navigate)) setError(fetchError.message);
+                if (isActive && !handleEditingAdminError(fetchError, navigate, logout)) setError(fetchError.message);
             } finally {
                 if (isActive) setLoading(false);
             }
         });
         return () => { isActive = false; };
-    }, [navigate, token]);
+    }, [logout, navigate, token]);
 
     const updateField = (event) => {
         const { name, value, checked, type } = event.target;
@@ -69,7 +70,7 @@ function EditingShowreel() {
             setForm({ ...form, ...result.data });
             setStatus(result.message || "Showreel saved.");
         } catch (saveError) {
-            if (!handleEditingAdminError(saveError, navigate)) setError(saveError.message);
+            if (!handleEditingAdminError(saveError, navigate, logout)) setError(saveError.message);
         } finally {
             setSaving(false);
         }
@@ -95,7 +96,7 @@ function EditingShowreel() {
             setPreviewError(false);
             setStatus(result.message || "Showreel removed.");
         } catch (removeError) {
-            if (!handleEditingAdminError(removeError, navigate)) setError(removeError.message);
+            if (!handleEditingAdminError(removeError, navigate, logout)) setError(removeError.message);
         } finally {
             setRemoving(false);
         }

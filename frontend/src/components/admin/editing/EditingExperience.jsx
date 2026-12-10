@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../../context/useAuth";
 import { editingAdminRequest, handleEditingAdminError } from "./editingAdminApi";
 
 const employmentTypes = ["Freelance", "Internship", "Full-time", "Part-time", "Contract", "Other"];
@@ -7,7 +8,7 @@ const blankExperience = { role: "", organization: "", employmentType: "Freelance
 
 function EditingExperience() {
     const navigate = useNavigate();
-    const token = sessionStorage.getItem("adminToken");
+    const { token, logout } = useAuth();
     const [entries, setEntries] = useState([]);
     const [form, setForm] = useState(blankExperience);
     const [editingId, setEditingId] = useState(null);
@@ -23,13 +24,13 @@ function EditingExperience() {
                 const result = await editingAdminRequest("/experience/admin", token);
                 if (isActive) setEntries(result.data || []);
             } catch (fetchError) {
-                if (isActive && !handleEditingAdminError(fetchError, navigate)) setError(fetchError.message);
+                if (isActive && !handleEditingAdminError(fetchError, navigate, logout)) setError(fetchError.message);
             } finally {
                 if (isActive) setLoading(false);
             }
         });
         return () => { isActive = false; };
-    }, [navigate, token]);
+    }, [logout, navigate, token]);
 
     const change = (event) => {
         const { name, value, checked, type } = event.target;
@@ -60,7 +61,7 @@ function EditingExperience() {
             setStatus(result.message);
             reset();
         } catch (saveError) {
-            if (!handleEditingAdminError(saveError, navigate)) setError(saveError.message);
+            if (!handleEditingAdminError(saveError, navigate, logout)) setError(saveError.message);
         } finally {
             setSaving(false);
         }
@@ -91,7 +92,7 @@ function EditingExperience() {
             setEntries((current) => current.map((item) => item._id === entry._id ? result.data : item));
             setStatus(result.message);
         } catch (updateError) {
-            if (!handleEditingAdminError(updateError, navigate)) setError(updateError.message);
+            if (!handleEditingAdminError(updateError, navigate, logout)) setError(updateError.message);
         }
     };
 
@@ -103,7 +104,7 @@ function EditingExperience() {
             setStatus(result.message);
             if (editingId === entry._id) reset();
         } catch (deleteError) {
-            if (!handleEditingAdminError(deleteError, navigate)) setError(deleteError.message);
+            if (!handleEditingAdminError(deleteError, navigate, logout)) setError(deleteError.message);
         }
     };
 

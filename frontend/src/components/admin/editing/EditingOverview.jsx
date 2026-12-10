@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../../context/useAuth";
 import { editingAdminRequest, handleEditingAdminError } from "./editingAdminApi";
 import "./EditingAdmin.css";
 
@@ -15,7 +16,7 @@ const emptyStats = {
 
 function EditingOverview() {
     const navigate = useNavigate();
-    const token = sessionStorage.getItem("adminToken");
+    const { token, logout } = useAuth();
     const [stats, setStats] = useState(emptyStats);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -27,13 +28,13 @@ function EditingOverview() {
                 const result = await editingAdminRequest("/overview", token);
                 if (isActive) setStats({ ...emptyStats, ...result.data });
             } catch (fetchError) {
-                if (isActive && !handleEditingAdminError(fetchError, navigate)) setError(fetchError.message);
+                if (isActive && !handleEditingAdminError(fetchError, navigate, logout)) setError(fetchError.message);
             } finally {
                 if (isActive) setLoading(false);
             }
         });
         return () => { isActive = false; };
-    }, [navigate, token]);
+    }, [logout, navigate, token]);
 
     const cards = [
         ["Total editing projects", stats.totalProjects],

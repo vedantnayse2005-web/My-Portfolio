@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../../context/useAuth";
 import { editingAdminRequest, handleEditingAdminError } from "./editingAdminApi";
 
 const blankProfile = {
@@ -14,7 +15,7 @@ const blankProfile = {
 
 function EditingProfile() {
     const navigate = useNavigate();
-    const token = sessionStorage.getItem("adminToken");
+    const { token, logout } = useAuth();
     const [form, setForm] = useState(blankProfile);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -38,13 +39,13 @@ function EditingProfile() {
                     });
                 }
             } catch (fetchError) {
-                if (isActive && !handleEditingAdminError(fetchError, navigate)) setError(fetchError.message);
+                if (isActive && !handleEditingAdminError(fetchError, navigate, logout)) setError(fetchError.message);
             } finally {
                 if (isActive) setLoading(false);
             }
         });
         return () => { isActive = false; };
-    }, [navigate, token]);
+    }, [logout, navigate, token]);
 
     const change = (event) => {
         setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
@@ -67,7 +68,7 @@ function EditingProfile() {
             });
             setStatus(result.message);
         } catch (saveError) {
-            if (!handleEditingAdminError(saveError, navigate)) setError(saveError.message);
+            if (!handleEditingAdminError(saveError, navigate, logout)) setError(saveError.message);
         } finally {
             setSaving(false);
         }

@@ -6,6 +6,7 @@ import { useAuth } from "../context/useAuth";
 import CertificateManagement from "../components/admin/CertificateManagement";
 import SkillsManagement from "../components/admin/SkillsManagement";
 import AboutManagement from "../components/admin/AboutManagement";
+import ExperienceManagement from "../components/admin/ExperienceManagement";
 import EditingOverview from "../components/admin/editing/EditingOverview";
 import EditingShowreel from "../components/admin/editing/EditingShowreel";
 import EditingProjects from "../components/admin/editing/EditingProjects";
@@ -911,11 +912,7 @@ function AdminDashboard() {
                 <AboutManagement />
                 <SkillsManagement />
 
-                <section className="admin-content" id="developer-experience">
-                    <div className="messages-heading"><h2>Experience &amp; Education</h2><span>Developer portfolio</span></div>
-                    <p>These existing developer portfolio sections remain unchanged.</p>
-                    <a className="admin-section-link" href="/#experience" target="_blank" rel="noreferrer">View public experience section ↗</a>
-                </section>
+                <ExperienceManagement />
 
                 <EditingShowreel />
                 <EditingProjects />

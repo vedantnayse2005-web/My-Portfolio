@@ -1,0 +1,158 @@
+.experience-admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.experience-admin-tab {
+  padding: 9px 16px;
+  border: 1px solid #303030;
+  border-radius: 6px;
+  background: #141414;
+  color: #bdbdbd;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.experience-admin-tab:hover,
+.experience-admin-tab.active {
+  border-color: #a3ff12;
+  color: #a3ff12;
+  background: #1b2214;
+}
+
+.experience-admin-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0 32px;
+}
+
+.experience-admin-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #bdbdbd;
+  font-size: 13px;
+}
+
+.experience-admin-form input:not([type="checkbox"]),
+.experience-admin-form select,
+.experience-admin-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #333;
+  border-radius: 5px;
+  background: #080808;
+  color: #fff;
+  font: inherit;
+}
+
+.experience-admin-form input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.experience-admin-form input:focus,
+.experience-admin-form select:focus,
+.experience-admin-form textarea:focus {
+  outline: none;
+  border-color: #a3ff12;
+}
+
+.experience-admin-wide {
+  grid-column: 1 / -1;
+}
+
+.experience-admin-checkbox {
+  flex-direction: row !important;
+  align-items: center;
+}
+
+.experience-admin-checkbox input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #a3ff12;
+}
+
+.experience-admin-status {
+  margin: 0;
+  color: #a3ff12 !important;
+}
+
+.experience-admin-actions,
+.experience-admin-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.experience-admin-list {
+  display: grid;
+  gap: 12px;
+}
+
+.experience-admin-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid #303030;
+  border-radius: 7px;
+  background: #191919;
+}
+
+.experience-admin-item-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.experience-admin-item h3 {
+  color: #a3ff12;
+}
+
+.experience-admin-item p {
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
+
+.experience-admin-item-actions {
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.experience-admin-item-actions > span {
+  font-size: 12px;
+}
+
+.experience-admin-item-actions .published {
+  color: #a3ff12;
+}
+
+.experience-admin-item-actions .unpublished {
+  color: #ffb347;
+}
+
+@media (max-width: 700px) {
+  .experience-admin-form {
+    grid-template-columns: 1fr;
+  }
+
+  .experience-admin-wide {
+    grid-column: auto;
+  }
+
+  .experience-admin-item {
+    flex-direction: column;
+  }
+
+  .experience-admin-item-actions {
+    justify-content: flex-start;
+  }
+}

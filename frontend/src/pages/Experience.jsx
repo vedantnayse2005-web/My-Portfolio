@@ -1,40 +1,72 @@
-
+import { useEffect, useState } from "react";
+import API_BASE_URL from "../config/api";
 import "./Experience.css";
 
-const experiences = [
-  {
-    number: "01",
-    period: "CURRENT",
-    type: "EDUCATION",
-    title: "B.Tech in Computer Science Engineering",
-    organization: "Prof. Ram Meghe Institute of Technology and Research",
-    description:
-      "Currently pursuing my final year of B.Tech, building a foundation in computer science, programming, databases, and software development.",
-    tags: ["Computer Science", "Programming", "Problem Solving"],
-  },
-  {
-    number: "02",
-    period: "PROJECT EXPERIENCE",
-    type: "PRACTICAL DEVELOPMENT",
-    title: "Full-Stack & Web Development Projects",
-    organization: "Personal Projects",
-    description:
-      "Built projects including MelodyStream, TaskFlow, and Wanderlust to practise frontend development, CRUD operations, API integration, and database management.",
-    tags: ["React", "JavaScript", "Node.js", "MongoDB"],
-  },
-  {
-    number: "03",
-    period: "ONGOING",
-    type: "SKILL DEVELOPMENT",
-    title: "Learning & Technical Growth",
-    organization: "Independent Learning",
-    description:
-      "Continuously improving my development skills through hands-on coding, project building, and learning modern web technologies.",
-    tags: ["React", "Backend Development", "DSA"],
-  },
-];
+const DATE_FORMATTER = new Intl.DateTimeFormat("en", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC"
+});
+
+const formatDateRange = (item) => {
+  const start = item.startDate ? DATE_FORMATTER.format(new Date(item.startDate)) : "";
+  if (item.currentlyWorking) return `${start} – Present`;
+  const end = item.endDate ? DATE_FORMATTER.format(new Date(item.endDate)) : "";
+  return end ? `${start} – ${end}` : start;
+};
+
+const formatYearRange = (item) => {
+  if (item.currentlyStudying) return `${item.startYear} – Present`;
+  return item.endYear ? `${item.startYear} – ${item.endYear}` : String(item.startYear);
+};
 
 function Experience() {
+  const [experience, setExperience] = useState([]);
+  const [education, setEducation] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchJourney = async () => {
+      try {
+        const [expResponse, eduResponse] = await Promise.all([
+          fetch(`${API_BASE_URL}/api/experience`, { signal: controller.signal }),
+          fetch(`${API_BASE_URL}/api/education`, { signal: controller.signal })
+        ]);
+
+        const [expResult, eduResult] = await Promise.all([
+          expResponse.json().catch(() => ({})),
+          eduResponse.json().catch(() => ({}))
+        ]);
+
+        if (!expResponse.ok) {
+          throw new Error(expResult.message || "Unable to load experience records.");
+        }
+        if (!eduResponse.ok) {
+          throw new Error(eduResult.message || "Unable to load education records.");
+        }
+
+        setExperience(expResult.data || []);
+        setEducation(eduResult.data || []);
+      } catch (fetchError) {
+        if (fetchError.name !== "AbortError") {
+          setError(fetchError.message || "Unable to load experience and education.");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchJourney();
+    return () => controller.abort();
+  }, []);
+
+  const hasContent = experience.length > 0 || education.length > 0;
+
   return (
     <section id="experience" className="experience-section">
       <div className="experience-heading">
@@ -48,32 +80,112 @@ function Experience() {
         </p>
       </div>
 
-      <div className="experience-list">
-        {experiences.map((item) => (
-          <article className="experience-item" key={item.number}>
-            <div className="experience-number">{item.number}</div>
+      {loading && (
+        <p className="experience-feedback" role="status">
+          Loading experience and education...
+        </p>
+      )}
 
-            <div className="experience-main">
-              <div className="experience-meta">
-                <span>{item.type}</span>
-                <span>{item.period}</span>
+      {!loading && error && (
+        <p className="experience-feedback experience-error" role="alert">
+          {error}
+        </p>
+      )}
+
+      {!loading && !error && !hasContent && (
+        <p className="experience-feedback">
+          Experience and education details will appear here soon.
+        </p>
+      )}
+
+      {!loading && !error && hasContent && (
+        <div className="experience-groups">
+          {experience.length > 0 && (
+            <div className="experience-group">
+              <div className="experience-group-header">
+                <span className="experience-group-kicker">WORK &amp; EXPERIENCE</span>
+                <span className="experience-group-count">
+                  {experience.length} {experience.length === 1 ? "ROLE" : "ROLES"}
+                </span>
               </div>
 
-              <h3>{item.title}</h3>
-              <h4>{item.organization}</h4>
-              <p>{item.description}</p>
+              <div className="experience-list">
+                {experience.map((item, index) => (
+                  <article className="experience-item" key={item._id}>
+                    <div className="experience-number">
+                      {String(index + 1).padStart(2, "0")}
+                    </div>
 
-              <div className="experience-tags">
-                {item.tags.map((tag) => (
-                  <span key={tag}>{tag}</span>
+                    <div className="experience-main">
+                      <div className="experience-meta">
+                        <span className="experience-badge-accent">{item.employmentType}</span>
+                        <span className="experience-badge-muted">{formatDateRange(item)}</span>
+                        {item.location && (
+                          <span className="experience-badge-muted">{item.location}</span>
+                        )}
+                      </div>
+
+                      <h3>{item.role}</h3>
+                      <h4>{item.companyName}</h4>
+                      <p>{item.description}</p>
+
+                      {item.technologies?.length > 0 && (
+                        <div className="experience-tags">
+                          {item.technologies.map((tag) => (
+                            <span key={tag}>{tag}</span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <span className="experience-icon" aria-hidden="true">↗</span>
+                  </article>
                 ))}
               </div>
             </div>
+          )}
 
-            <span className="experience-icon">↗</span>
-          </article>
-        ))}
-      </div>
+          {education.length > 0 && (
+            <div className="experience-group">
+              <div className="experience-group-header">
+                <span className="experience-group-kicker">EDUCATION</span>
+                <span className="experience-group-count">
+                  {education.length} {education.length === 1 ? "ENTRY" : "ENTRIES"}
+                </span>
+              </div>
+
+              <div className="experience-list">
+                {education.map((item, index) => (
+                  <article className="experience-item" key={item._id}>
+                    <div className="experience-number">
+                      {String(index + 1).padStart(2, "0")}
+                    </div>
+
+                    <div className="experience-main">
+                      <div className="experience-meta">
+                        <span className="experience-badge-accent">{item.degree}</span>
+                        <span className="experience-badge-muted">{formatYearRange(item)}</span>
+                        {item.grade && (
+                          <span className="experience-badge-muted">Grade: {item.grade}</span>
+                        )}
+                      </div>
+
+                      <h3>
+                        {item.degree}
+                        {item.fieldOfStudy ? ` — ${item.fieldOfStudy}` : ""}
+                      </h3>
+                      <h4>{item.institutionName}</h4>
+                      {item.description && <p>{item.description}</p>}
+                    </div>
+
+                    <span className="experience-icon" aria-hidden="true">↗</span>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }
